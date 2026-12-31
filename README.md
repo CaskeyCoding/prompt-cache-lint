@@ -1,5 +1,8 @@
 # prompt-cache-lint
 
+[![CI](https://github.com/CaskeyCoding/prompt-cache-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/CaskeyCoding/prompt-cache-lint/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Zero-runtime-dependency Python CLI and `pre-commit` hook that catches silent
 LLM prompt-cache invalidations before they ship.
 
