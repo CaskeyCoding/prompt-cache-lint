@@ -1,0 +1,85 @@
+{
+  "prefix_a": "# System Rules\nBe brief.\n",
+  "prefix_b": "# System Rules\nBe brief.\n",
+  "tools_a": [
+    {
+      "description": "List files in a folder.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "list_files"
+    },
+    {
+      "description": "Read one file.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "read_file"
+    }
+  ],
+  "tools_b": [
+    {
+      "description": "List files in a folder.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "list_files"
+    },
+    {
+      "description": "Read one file.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "read_file"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "rules",
+      "kind": "system_rules",
+      "content": "Be brief."
+    },
+    {
+      "id": "cut",
+      "kind": "cache_breakpoint",
+      "content": ""
+    },
+    {
+      "id": "turn",
+      "kind": "turn_context",
+      "content": "User is on step 2."
+    }
+  ]
+}
