@@ -3,9 +3,14 @@
 [![CI](https://github.com/CaskeyCoding/prompt-cache-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/CaskeyCoding/prompt-cache-lint/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-If you build on an LLM API with prompt caching, a timestamp or JSON key order
-that changes near the top of your prompt can make each request miss the cache;
-this linter finds those spots in your prompt files before you ship them.
+If you build on an LLM API with prompt caching, text that changes near the top
+of your prompt can make each request miss the cache; this linter flags
+timestamps and other changing values in prompt files before you ship them.
+
+It catches unstable JSON key order in two cases only: in a tool-schema array
+file, or when you give it two renders to compare. Unsorted JSON inside a prompt
+`.md` file passes, and a JSON object that is not a
+[bundle](#more-commands) exits with code 2.
 
 ```console
 $ prompt-cache-lint --strict system.md
@@ -82,18 +87,23 @@ under `--strict`, `2` usage or I/O error.
 
 ## Rules (CA-1 to CA-4)
 
-- **CA-1 (`volatile_prefix`):** flags times of day, epoch timestamps, relative
-  ages (`5m ago`), PIDs, ephemeral ports (`32768..65535`), UUIDv4 values and
-  markers such as `VOLATILE:` or `request_id=...` in the static prefix. Plain
-  `YYYY-MM-DD` dates and ports such as `localhost:3000` are allowed.
+- **CA-1 (`volatile_prefix`):** flags times of day, labelled epoch timestamps,
+  relative ages (`5m ago`), PIDs, ephemeral ports (`32768..65535`), UUIDv4
+  values and markers such as `VOLATILE:` or `request_id=...` in the static
+  prefix. An epoch value needs a label: `timestamp: 1767100000` is flagged,
+  `Generated 1767100000` is not. Plain `YYYY-MM-DD` dates and ports such as
+  `localhost:3000` are allowed.
 - **CA-2 (`nondeterministic_serialization`):** compares two renders, separates
   ordering jitter from content drift, and reports `shared_prefix_bytes`,
   `shared_prefix_ratio` and `first_divergence_offset`.
 - **CA-3 (`tool_schema_drift`):** requires tool arrays with sorted, unique
   names and sorted object keys at every depth. Given two runs, it also requires
   identical bytes.
-- **CA-4 (`tail_isolation`):** requires per-turn context (`additionalContext`,
-  recall digests, turn state) to come after the static rules and tool schemas.
+- **CA-4 (`tail_isolation`):** requires per-turn context to come after the static
+  rules and tool schemas. In plain text it recognizes `additionalContext:`, the
+  headings `Live Recall`, `Recall Digest`, `Turn Context` and `Dynamic Context`,
+  and the tags `<additionalContext>`, `<additional_context>`, `<recall_digest>`,
+  `<live_recall>` and `<dynamic_context>`.
 
 ## Limits
 

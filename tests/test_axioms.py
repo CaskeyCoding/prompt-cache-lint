@@ -142,6 +142,39 @@ def test_ca4_tail_isolation_blocks_and_text_markers() -> None:
     assert before_boundary.violations[0].kind == "dynamic_before_boundary"
 
 
+def test_ca4_recognizes_only_generic_dynamic_markers() -> None:
+    """Pin the generic names so a project-specific alias cannot return unnoticed."""
+    headings = ("Live Recall", "Recall Digest", "Turn Context", "Dynamic Context")
+    tags = ("additionalContext", "additional_context", "recall_digest", "live_recall", "dynamic_context")
+    markers = [f"# {h}" for h in headings] + [f"<{t}>" for t in tags] + ["additionalContext: x"]
+    for marker in markers:
+        res = axioms.evaluate_ca4(f"{marker}\nnote\n# System Rules\nBe brief.\n")
+        assert [v.kind for v in res.violations] == ["dynamic_before_static_anchor"], marker
+
+    # Exact sets: adding any project-specific heading or block kind fails here.
+    pattern = axioms._TEXT_DYNAMIC_MARKER_RE.pattern
+    assert pattern.rsplit("(?:", 1)[1].split(")", 1)[0].split("|") == list(headings)
+    assert axioms.DYNAMIC_KINDS == {
+        "additionalcontext",
+        "additional_context",
+        "recall_digest",
+        "live_recall",
+        "turn_context",
+        "dynamic",
+        "dynamic_tail",
+        "dynamic_context",
+        "ephemeral",
+        "user_turn",
+        "session_state",
+    }
+
+    # A project-named recall heading or kind gets no special treatment.
+    assert axioms.evaluate_ca4("# Acme Notes recall\nnote\n# System Rules\nBe brief.\n").passed
+    assert axioms.evaluate_ca4(
+        [{"id": "a", "kind": "acme_notes_recall"}, {"id": "b", "kind": "system_rules"}]
+    ).passed
+
+
 def test_benchmark_28_scenarios_100pct_recall_0pct_fp() -> None:
     rep = axioms.run_benchmark()
     assert rep["schema"] == "cache-axioms-benchmark.v1"
