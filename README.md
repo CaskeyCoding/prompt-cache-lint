@@ -125,7 +125,7 @@ Add to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/CaskeyCoding/prompt-cache-lint
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: prompt-cache-lint
         files: ^prompts/.*\.(md|txt|json)$
