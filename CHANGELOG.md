@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2 (2027-01-02)
+
+### Added
+
+- GitHub Actions workflow (`.github/workflows/publish-pypi.yml`) and `MANIFEST.in`
+  to build verified distributions and publish releases to PyPI via OIDC Trusted
+  Publishing.
+
+### Fixed
+
+- Pre-commit hook manifest (`.pre-commit-hooks.yaml`) narrows `types_or` to
+  `[markdown, text]` (#5) and sets `exclude_types: [json]` (#6) so `pre-commit`
+  (which also tags `.json` files as `text`) skips ordinary JSON files such as
+  `package.json`, `tsconfig.json`, and JSON Schemas by default instead of exiting
+  with code 2.
+
 ## 0.1.1 (2027-01-01)
 
 ### Added

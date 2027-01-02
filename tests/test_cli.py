@@ -8,7 +8,9 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
+import prompt_cache_lint
 from prompt_cache_lint.cli import HELP_EPILOG, main
 
 
@@ -154,7 +156,7 @@ def test_pre_commit_hooks_manifest_defaults_to_markdown_and_text() -> None:
     assert _parse_inline_yaml_list(manifest, "exclude_types") == ["json"]
 
 
-def test_readme_pre_commit_snippets_pin_v0_1_1_and_opt_in_clears_exclude_types() -> None:
+def test_readme_pre_commit_snippets_pin_v0_1_2_and_opt_in_clears_exclude_types() -> None:
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
     section_match = re.search(r"^## Pre-commit hook\r?\n(.*?)(?=^## |\Z)", readme, flags=re.MULTILINE | re.DOTALL)
     assert section_match is not None
@@ -162,10 +164,32 @@ def test_readme_pre_commit_snippets_pin_v0_1_1_and_opt_in_clears_exclude_types()
     assert len(snippets) == 2
 
     default_snippet, opt_in_snippet = snippets
-    assert "rev: v0.1.1" in default_snippet
+    assert "rev: v0.1.2" in default_snippet
     assert r"files: ^prompts/.*\.(md|txt)$" in default_snippet
 
-    assert "rev: v0.1.1" in opt_in_snippet
+    assert "rev: v0.1.2" in opt_in_snippet
     assert _parse_inline_yaml_list(opt_in_snippet, "types_or") == ["markdown", "text", "json"]
     assert _parse_inline_yaml_list(opt_in_snippet, "exclude_types") == []
     assert r"files: ^(prompts/.*\.(md|txt)|prompts/tools\.json)$" in opt_in_snippet
+    assert "rev: v0.1.1" not in readme
+
+
+def test_package_version_matches_pyproject_and_cli_version() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    pyproject = tomllib.loads((repo_root / "pyproject.toml").read_text(encoding="utf-8"))
+    version = pyproject["project"]["version"]
+    assert version == prompt_cache_lint.__version__ == "0.1.2"
+
+    env = dict(os.environ)
+    src_dir = str(repo_root / "src")
+    env["PYTHONPATH"] = src_dir if not env.get("PYTHONPATH") else f"{src_dir}{os.pathsep}{env['PYTHONPATH']}"
+    proc = subprocess.run(
+        [sys.executable, "-m", "prompt_cache_lint", "--version"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=10,
+    )
+    assert proc.returncode == 0
+    assert proc.stderr == ""
+    assert proc.stdout.strip() == f"prompt-cache-lint {version}"
