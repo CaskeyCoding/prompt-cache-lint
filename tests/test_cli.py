@@ -136,11 +136,36 @@ def test_cli_help_epilog_strictly_on_help(tmp_path: Path, capsys) -> None:
             assert isinstance(payload, dict)
 
 
+def _parse_inline_yaml_list(manifest: str, key: str) -> list[str]:
+    matches = re.findall(
+        rf"^\s*{re.escape(key)}:\s*\[([^\]]*)\]\s*$",
+        manifest,
+        flags=re.MULTILINE,
+    )
+    assert len(matches) == 1
+    return [item.strip() for item in matches[0].split(",") if item.strip()]
+
+
 def test_pre_commit_hooks_manifest_defaults_to_markdown_and_text() -> None:
     manifest = (Path(__file__).resolve().parents[1] / ".pre-commit-hooks.yaml").read_text(
         encoding="utf-8"
     )
-    matches = re.findall(r"^\s*types_or:\s*\[([^\]]*)\]\s*$", manifest, flags=re.MULTILINE)
-    assert len(matches) == 1
-    types_or = [item.strip() for item in matches[0].split(",") if item.strip()]
-    assert types_or == ["markdown", "text"]
+    assert _parse_inline_yaml_list(manifest, "types_or") == ["markdown", "text"]
+    assert _parse_inline_yaml_list(manifest, "exclude_types") == ["json"]
+
+
+def test_readme_pre_commit_snippets_pin_v0_1_1_and_opt_in_clears_exclude_types() -> None:
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    section_match = re.search(r"^## Pre-commit hook\r?\n(.*?)(?=^## |\Z)", readme, flags=re.MULTILINE | re.DOTALL)
+    assert section_match is not None
+    snippets = re.findall(r"```yaml\r?\n(.*?)```", section_match.group(1), flags=re.DOTALL)
+    assert len(snippets) == 2
+
+    default_snippet, opt_in_snippet = snippets
+    assert "rev: v0.1.1" in default_snippet
+    assert r"files: ^prompts/.*\.(md|txt)$" in default_snippet
+
+    assert "rev: v0.1.1" in opt_in_snippet
+    assert _parse_inline_yaml_list(opt_in_snippet, "types_or") == ["markdown", "text", "json"]
+    assert _parse_inline_yaml_list(opt_in_snippet, "exclude_types") == []
+    assert r"files: ^(prompts/.*\.(md|txt)|prompts/tools\.json)$" in opt_in_snippet
