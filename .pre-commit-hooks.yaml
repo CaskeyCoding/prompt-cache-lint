@@ -4,4 +4,5 @@
   entry: prompt-cache-lint --strict
   language: python
   types_or: [markdown, text]
+  exclude_types: [json]
   require_serial: false
