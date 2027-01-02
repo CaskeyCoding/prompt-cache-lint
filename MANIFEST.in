@@ -1,0 +1,6 @@
+include LICENSE README.md CHANGELOG.md pyproject.toml
+recursive-include src/prompt_cache_lint *.py
+prune tests
+prune examples
+prune .github
+global-exclude *.pyc __pycache__ .DS_Store .env .env.* .gitattributes .gitignore .pre-commit-hooks.yaml

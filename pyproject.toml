@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prompt-cache-lint"
-version = "0.1.1"
+version = "0.1.2"
 description = "Linter that flags changing values in LLM prompt files, and unstable JSON key order in tool-schema arrays or between two renders"
 readme = "README.md"
 license = { file = "LICENSE" }

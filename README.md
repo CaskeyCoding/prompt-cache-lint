@@ -125,23 +125,23 @@ If this tool is useful in your workflow, star [CaskeyCoding/prompt-cache-lint](h
 
 ## Pre-commit hook
 
-Because `pre-commit` also tags `.json` files as `text`, the hook manifest on `main` (and in the next release) pairs `types_or: [markdown, text]` with `exclude_types: [json]` to skip JSON by default. Scoping `files` to `^prompts/.*\.(md|txt)$` in `.pre-commit-config.yaml` (including when pinned to `rev: v0.1.1`) restricts checks to Markdown and plain-text prompt files so `package.json`, `tsconfig.json`, `prompts/config.json`, and JSON Schemas do not fail with exit code 2:
+Because `pre-commit` also tags `.json` files as `text`, the hook manifest (`v0.1.2` and later) pairs `types_or: [markdown, text]` with `exclude_types: [json]` to skip JSON by default, so `package.json`, `tsconfig.json`, `prompts/config.json`, and JSON Schemas do not fail with exit code 2. Scope `files` to your prompt directory when you want to check only prompt Markdown and text files:
 
 ```yaml
 repos:
   - repo: https://github.com/CaskeyCoding/prompt-cache-lint
-    rev: v0.1.1
+    rev: v0.1.2
     hooks:
       - id: prompt-cache-lint
         files: ^prompts/.*\.(md|txt)$
 ```
 
-To also lint dedicated tool-schema `.json` files across both `rev: v0.1.1` and `main` (or the next release), override `exclude_types: []` (keeping `types_or: [markdown, text, json]` for explicit clarity) and match those paths with `files`:
+To also lint dedicated tool-schema `.json` files, override `exclude_types: []` (keeping `types_or: [markdown, text, json]` for explicit clarity) and match those paths with `files`:
 
 ```yaml
 repos:
   - repo: https://github.com/CaskeyCoding/prompt-cache-lint
-    rev: v0.1.1
+    rev: v0.1.2
     hooks:
       - id: prompt-cache-lint
         types_or: [markdown, text, json]
