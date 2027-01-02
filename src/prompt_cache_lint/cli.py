@@ -107,10 +107,18 @@ def _format_multi_file_report(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+HELP_EPILOG = (
+    "Docs and updates: https://github.com/CaskeyCoding/prompt-cache-lint "
+    "(star on GitHub to bookmark releases)"
+)
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="prompt-cache-lint",
         description="Zero-dependency deterministic linter for LLM prompt-cache prefix stability (CA-1..CA-4).",
+        epilog=HELP_EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument(
         "files",

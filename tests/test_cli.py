@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 
-from prompt_cache_lint.cli import main
+from prompt_cache_lint.cli import HELP_EPILOG, main
 
 
 def test_cli_benchmark_strict_and_json(capsys) -> None:
@@ -90,3 +93,43 @@ def test_cli_usage_and_io_errors_exit_two(tmp_path: Path, capsys) -> None:
     prompt_file.write_text("# System Rules\n", encoding="utf-8")
     assert main(["--prefix-a", str(prompt_file), str(prompt_file)]) == 2
     assert "ERROR:" in capsys.readouterr().err
+
+
+def test_cli_help_epilog_strictly_on_help(tmp_path: Path, capsys) -> None:
+    env = dict(os.environ)
+    env["COLUMNS"] = "80"
+    src_dir = str(Path(__file__).resolve().parents[1] / "src")
+    env["PYTHONPATH"] = src_dir if not env.get("PYTHONPATH") else f"{src_dir}{os.pathsep}{env['PYTHONPATH']}"
+    help_proc = subprocess.run(
+        [sys.executable, "-m", "prompt_cache_lint", "--help"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=10,
+    )
+    assert help_proc.returncode == 0
+    assert help_proc.stderr == ""
+    assert HELP_EPILOG in help_proc.stdout.splitlines()
+
+    clean_prompt = tmp_path / "clean.md"
+    clean_prompt.write_text("# System Rules\nEffective date: 2026-12-30\n", encoding="utf-8")
+    dirty_prompt = tmp_path / "dirty.md"
+    dirty_prompt.write_text("# System Rules\nGenerated 2026-12-30T10:15:00Z\n", encoding="utf-8")
+
+    for argv, expected_rc, is_json in (
+        (["--strict", str(clean_prompt)], 0, False),
+        (["--strict", "--json", str(clean_prompt)], 0, True),
+        (["--strict", str(dirty_prompt)], 1, False),
+        (["--strict", "--json", str(dirty_prompt)], 1, True),
+        (["--benchmark", "--strict"], 0, False),
+        (["--benchmark", "--strict", "--json"], 0, True),
+    ):
+        rc = main(argv)
+        captured = capsys.readouterr()
+        assert rc == expected_rc
+        assert captured.err == ""
+        assert "Docs and updates" not in captured.out
+        assert "bookmark releases" not in captured.out
+        if is_json:
+            payload = json.loads(captured.out)
+            assert isinstance(payload, dict)

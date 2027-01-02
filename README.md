@@ -1,6 +1,7 @@
 # prompt-cache-lint
 
 [![CI](https://github.com/CaskeyCoding/prompt-cache-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/CaskeyCoding/prompt-cache-lint/actions/workflows/ci.yml)
+[![Release: v0.1.0](https://img.shields.io/github/v/release/CaskeyCoding/prompt-cache-lint)](https://github.com/CaskeyCoding/prompt-cache-lint/releases/tag/v0.1.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 If you build on an LLM API with prompt caching, text that changes near the top
@@ -23,6 +24,8 @@ $ echo $?
 ## Install
 
 Needs Python 3.11 or later and git. There are no runtime dependencies.
+
+See the [Solo-Fleet Engineering Guide](https://caskeycoding.com/guides/solo-fleet) for how deterministic prompt-cache linting fits into multi-agent CI workflows.
 
 ```bash
 python -m pip install git+https://github.com/CaskeyCoding/prompt-cache-lint
@@ -84,6 +87,8 @@ any command.
 
 Exit codes: `0` clean (or violations found without `--strict`), `1` violation
 under `--strict`, `2` usage or I/O error.
+
+If this tool is useful in your workflow, star [CaskeyCoding/prompt-cache-lint](https://github.com/CaskeyCoding/prompt-cache-lint) on GitHub to bookmark updates.
 
 ## Rules (CA-1 to CA-4)
 
