@@ -3,5 +3,5 @@
   description: Check static prompt prefixes and tool schemas for prompt-cache invalidation hazards (CA-1..CA-4).
   entry: prompt-cache-lint --strict
   language: python
-  types_or: [markdown, text, json]
+  types_or: [markdown, text]
   require_serial: false

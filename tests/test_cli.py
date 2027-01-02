@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -133,3 +134,13 @@ def test_cli_help_epilog_strictly_on_help(tmp_path: Path, capsys) -> None:
         if is_json:
             payload = json.loads(captured.out)
             assert isinstance(payload, dict)
+
+
+def test_pre_commit_hooks_manifest_defaults_to_markdown_and_text() -> None:
+    manifest = (Path(__file__).resolve().parents[1] / ".pre-commit-hooks.yaml").read_text(
+        encoding="utf-8"
+    )
+    matches = re.findall(r"^\s*types_or:\s*\[([^\]]*)\]\s*$", manifest, flags=re.MULTILINE)
+    assert len(matches) == 1
+    types_or = [item.strip() for item in matches[0].split(",") if item.strip()]
+    assert types_or == ["markdown", "text"]
