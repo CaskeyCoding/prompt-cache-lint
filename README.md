@@ -125,7 +125,7 @@ If this tool is useful in your workflow, star [CaskeyCoding/prompt-cache-lint](h
 
 ## Pre-commit hook
 
-Add to `.pre-commit-config.yaml`:
+By default, the hook checks Markdown and plain-text files (`types_or: [markdown, text]`) so non-tool JSON files such as `package.json`, `tsconfig.json` or JSON Schemas do not fail with exit code 2. Scope `files` to your prompt directory in `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
@@ -133,7 +133,19 @@ repos:
     rev: v0.1.1
     hooks:
       - id: prompt-cache-lint
-        files: ^prompts/.*\.(md|txt|json)$
+        files: ^prompts/.*\.(md|txt)$
+```
+
+To also lint dedicated tool-schema `.json` files via pre-commit, override `types_or` and match those paths with `files`:
+
+```yaml
+repos:
+  - repo: https://github.com/CaskeyCoding/prompt-cache-lint
+    rev: v0.1.1
+    hooks:
+      - id: prompt-cache-lint
+        types_or: [markdown, text, json]
+        files: ^(prompts/.*\.(md|txt)|prompts/tools\.json)$
 ```
 
 ## GitHub Actions
